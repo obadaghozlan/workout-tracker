@@ -1,4 +1,5 @@
 # Workout Tracker
+![CI](https://github.com/obadaghozlan/workout-tracker/actions/workflows/ci.yml/badge.svg)
 
 A REST API for logging gym workouts. Users register, log in, record training sessions with their exercises, build reusable workout templates, and look up their personal records.
 
