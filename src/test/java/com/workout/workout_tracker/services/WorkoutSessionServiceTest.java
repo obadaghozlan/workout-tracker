@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -56,7 +57,7 @@ public class WorkoutSessionServiceTest {
             fakeUser.setUsername("fake");
 
             assertThrows(UsernameNotFoundException.class, () -> {
-                workoutSessionService.getAllSessions();
+                workoutSessionService.getAllSessions(0,10);
             });
         }
     }
@@ -81,11 +82,13 @@ public class WorkoutSessionServiceTest {
 
             List<WorkoutSession> sessions = List.of(workoutSession);
 
+
+
             when(userRepository.findByUsername("usertest")).thenReturn(Optional.of(user));
-            when(workoutSessionRepository.findByUserId(1L)).thenReturn(sessions);
+            when(workoutSessionRepository.findByUserId(1L, PageRequest.of(0,10, Sort.by("date").descending()))).thenReturn(new PageImpl<>(sessions));
 
 
-            List<WorkoutSessionResponseDTO> result = workoutSessionService.getAllSessions();
+            Page<WorkoutSessionResponseDTO> result = workoutSessionService.getAllSessions(0,10);
 
             assertFalse(result.isEmpty());
 

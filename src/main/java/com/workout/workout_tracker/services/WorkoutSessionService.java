@@ -8,6 +8,10 @@ import com.workout.workout_tracker.entity.WorkoutSession;
 import com.workout.workout_tracker.repository.WorkoutSessionRepository;
 import com.workout.workout_tracker.dtos.WorkoutSessionRequestDTO;
 import com.workout.workout_tracker.dtos.WorkoutSessionResponseDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -58,14 +62,20 @@ public class WorkoutSessionService {
 
     }
 
-    public List<WorkoutSessionResponseDTO> getAllSessions() {
+    public Page<WorkoutSessionResponseDTO> getAllSessions(int pageNo, int pageSize) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User was not Found"));
 
-        List<WorkoutSession> pastSessions = sessionRepository.findByUserId(user.getId());
+        int size = Math.min(Math.max(pageSize, 1), 50);
+        int page = Math.max(pageNo, 0);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("date").descending());
 
-        return pastSessions.stream().map(session -> {
+        Page<WorkoutSession> pastSessions = sessionRepository.findByUserId(user.getId(), pageable);
+
+
+
+        return pastSessions.map(session -> {
 
             List<ExerciseResponseDTO> exerciseDTOs = List.of();
             if (session.getExercises() != null) {
@@ -87,7 +97,7 @@ public class WorkoutSessionService {
                     session.getNotes(),
                     exerciseDTOs
             );
-        }).toList();
+        });
     }
 
     public WorkoutSessionResponseDTO getSessionById(Long id) {

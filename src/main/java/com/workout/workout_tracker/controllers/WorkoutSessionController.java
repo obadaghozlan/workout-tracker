@@ -7,15 +7,10 @@ import com.workout.workout_tracker.dtos.WorkoutSessionResponseDTO;
 import com.workout.workout_tracker.services.WorkoutSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
@@ -32,8 +27,11 @@ public class WorkoutSessionController {
 
     @GetMapping("/sessions")
     @Operation(summary = "Get All Sessions belonging to User")
-    public ResponseEntity<List<WorkoutSessionResponseDTO>> getAllSessions() {
-        return ResponseEntity.ok(sessionService.getAllSessions());
+    public ResponseEntity<Page<WorkoutSessionResponseDTO>> getAllSessions(
+            @RequestParam (value="pageNo", defaultValue = "0") int pageNo,
+            @RequestParam (value="pageSize", defaultValue = "10") int pageSize
+    ) {
+        return ResponseEntity.ok(sessionService.getAllSessions(pageNo, pageSize));
     }
 
     @PostMapping("/session")

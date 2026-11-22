@@ -10,10 +10,12 @@ A REST API for logging gym workouts. Users register, log in, record training ses
 - Java 21, Spring Boot 4
 - Spring Security with stateless JWT authentication
 - Spring Data JPA / Hibernate, PostgreSQL
+- Flyway for versioned database migrations
 - Bean Validation, centralized error handling
 - springdoc-openapi (Swagger UI)
 - JUnit 5, Mockito, `@DataJpaTest` (H2)
 - Docker and Docker Compose
+- GitHub Actions for continuous integration
 
 ## Features
 
@@ -23,7 +25,10 @@ A REST API for logging gym workouts. Users register, log in, record training ses
 - Look up your personal record (heaviest weight) for any exercise
 - Create workout templates and start a session from one
 - Every user can only see and change their own data
+- Paginated session lists (`pageNo` and `pageSize` query parameters)
+- Versioned database schema managed by Flyway migrations
 - Interactive API documentation with Swagger UI (see below)
+- Automated build and tests on every push with GitHub Actions
 
 ## Run with Docker
 
@@ -98,7 +103,7 @@ All endpoints except `/api/auth/**` and the Swagger pages need the header `Autho
 |---|---|---|
 | POST | `/api/auth/register` | Create an account |
 | POST | `/api/auth/login` | Log in, returns a JWT |
-| GET | `/api/sessions` | List your sessions |
+| GET | `/api/sessions?pageNo=0&pageSize=10` | List your sessions, paginated (`pageNo` starts at 0) |
 | POST | `/api/session` | Create a session, with optional exercises |
 | GET | `/api/session/{id}` | Get one session |
 | DELETE | `/api/session/{id}` | Delete a session |
@@ -158,7 +163,11 @@ Errors come back as JSON in the form `{"message": "...", "status": 400}`:
 ./mvnw test
 ```
 
-Repository tests use `@DataJpaTest` on in-memory H2, and service tests use Mockito. Tests never touch your real database.
+Repository tests use `@DataJpaTest` on in-memory H2, and service tests use Mockito. Tests never touch your real database. Flyway is disabled in tests, which build their schema from the entities.
+
+## Database migrations
+
+The schema is managed by Flyway. Migrations live in `src/main/resources/db/migration` as `V1__init.sql`, `V2__...sql`, and so on, and run automatically on startup. Hibernate runs with `ddl-auto=validate`, so it only checks that the entities match the schema and never changes it. To change the schema, add a new migration file and never edit one that has already been applied.
 
 ## Project structure
 
@@ -176,8 +185,7 @@ src/main/java/com/workout/workout_tracker
 
 ## Roadmap
 
-- Database migrations with Flyway
 - Controller and integration tests with Testcontainers
-- Pagination for session lists
+- Update endpoint for sessions
 - Progress and statistics endpoints
-- CI with GitHub Actions
+- Deployment with a public demo

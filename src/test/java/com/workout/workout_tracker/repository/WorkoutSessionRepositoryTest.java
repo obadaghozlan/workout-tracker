@@ -5,6 +5,8 @@ import com.workout.workout_tracker.entity.WorkoutSession;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,8 +27,8 @@ public class WorkoutSessionRepositoryTest {
 
     @Test
     void findByUserId_ShouldReturnEmptyList_SinceNoWorkoutSessionSaved() {
-        List<WorkoutSession> sessions = workoutSessionRepository.findByUserId(99L);
-        assertEquals(0, sessions.size());
+        Page<WorkoutSession> sessions = workoutSessionRepository.findByUserId(99L, PageRequest.of(0,10));
+        assertEquals(0, sessions.getTotalElements());
     }
 
     @Test
@@ -41,7 +43,7 @@ public class WorkoutSessionRepositoryTest {
 
         workoutSessionRepository.save(session);
 
-        assertEquals(1, workoutSessionRepository.findByUserId(savedUser.getId()).size());
+        assertEquals(1, workoutSessionRepository.findByUserId(savedUser.getId(), PageRequest.of(0,10)).getTotalElements());
     }
 
     @Test
