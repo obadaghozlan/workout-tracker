@@ -1,5 +1,6 @@
 package com.workout.workout_tracker.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.workout.workout_tracker.dtos.ExerciseResponseDTO;
@@ -128,6 +129,37 @@ public class WorkoutSessionService {
                 session.getDurationMinutes(),
                 session.getNotes(),
                 exerciseDTO);
+    }
+
+    public WorkoutSessionResponseDTO updateSession (Long sessionID, WorkoutSessionRequestDTO sessionRequestDTO) {
+        String username= SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepo.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User was not found"));
+
+        WorkoutSession session = sessionRepository.findByIdAndUserId(sessionID, user.getId()).orElseThrow(() -> new ResourceNotFoundException("Session was not found"));
+
+        session.setDate(sessionRequestDTO.date());
+        session.setNotes(sessionRequestDTO.notes());
+        session.setDurationMinutes(sessionRequestDTO.durationMinutes());
+        session.setGymLocation(sessionRequestDTO.gymLocation());
+
+        WorkoutSession saved = sessionRepository.save(session);
+
+        List<ExerciseResponseDTO> exerciseDTOs = List.of();
+        if (saved.getExercises() != null) {
+            exerciseDTOs = saved.getExercises().stream()
+                    .map(e -> new ExerciseResponseDTO(e.getId(), e.getName(), e.getSets(), e.getReps(), e.getWeightKg()))
+                    .toList();
+        }
+
+        return new WorkoutSessionResponseDTO(
+                saved.getId(),
+                saved.getDate(),
+                saved.getGymLocation(),
+                saved.getDurationMinutes(),
+                saved.getNotes(),
+                exerciseDTOs
+        );
+
     }
 
     public void deleteSession(Long id) {

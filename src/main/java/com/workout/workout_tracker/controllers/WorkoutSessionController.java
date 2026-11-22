@@ -48,6 +48,14 @@ public class WorkoutSessionController {
         return ResponseEntity.ok(sessionService.getSessionById(id));
     }
 
+    @PutMapping("/session/{id}")
+    @Operation(summary = "Update an existing session (No exercise update)")
+    public ResponseEntity<WorkoutSessionResponseDTO>updateSession(
+            @PathVariable Long id,
+            @Valid @RequestBody WorkoutSessionRequestDTO requestDTO) {
+        return ResponseEntity.ok(sessionService.updateSession(id, requestDTO));
+    }
+
     @DeleteMapping("/session/{id}")
     @Operation(summary = "Delete Session by ID")
     public ResponseEntity<Void> deleteSession(@PathVariable long id) {

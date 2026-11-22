@@ -20,7 +20,7 @@ A REST API for logging gym workouts. Users register, log in, record training ses
 ## Features
 
 - Register and log in; the API returns a signed JWT
-- Create, list, view and delete workout sessions, each with its exercises
+- Create, list, view, update and delete workout sessions, each with its exercises
 - Add, update and delete exercises within a session
 - Look up your personal record (heaviest weight) for any exercise
 - Create workout templates and start a session from one
@@ -106,6 +106,7 @@ All endpoints except `/api/auth/**` and the Swagger pages need the header `Autho
 | GET | `/api/sessions?pageNo=0&pageSize=10` | List your sessions, paginated (`pageNo` starts at 0) |
 | POST | `/api/session` | Create a session, with optional exercises |
 | GET | `/api/session/{id}` | Get one session |
+| PUT | `/api/session/{id}` | Update a session's date, location, duration and notes (exercises are not changed; use the exercise endpoints) |
 | DELETE | `/api/session/{id}` | Delete a session |
 | POST | `/api/exercises/{sessionId}/exercises` | Add exercises to a session |
 | GET | `/api/exercises/{sessionId}/exercises` | List a session's exercises |
@@ -186,6 +187,5 @@ src/main/java/com/workout/workout_tracker
 ## Roadmap
 
 - Controller and integration tests with Testcontainers
-- Update endpoint for sessions
 - Progress and statistics endpoints
 - Deployment with a public demo

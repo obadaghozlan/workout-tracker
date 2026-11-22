@@ -147,6 +147,103 @@ public class WorkoutSessionServiceTest {
     }
 
     @Test
+    public void updateSession_ShouldThrowException_SinceSessionDoesntExist() {
+        try(MockedStatic<SecurityContextHolder> mockedHolder = mockStatic(SecurityContextHolder.class);){
+            SecurityContext securityContext = mock(SecurityContext.class);
+            Authentication authentication = mock(Authentication.class);
+
+            mockedHolder.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getName()).thenReturn("usertest");
+
+            User user = new User();
+            user.setUsername("usertest");
+            user.setId(1L);
+
+            Long fakeId =99L;
+            WorkoutSessionRequestDTO requestDTO = new WorkoutSessionRequestDTO(LocalDate.now(), "", 60, "", List.of());
+
+            when(userRepository.findByUsername("usertest")).thenReturn(Optional.of(user));
+
+            assertThrows(ResourceNotFoundException.class, () -> {
+                workoutSessionService.updateSession(fakeId, requestDTO);
+            });
+        }
+    }
+
+    @Test
+    public void updateSession_ShouldThrowException_SinceSessionDoesntBelongToUser() {
+        try(MockedStatic<SecurityContextHolder> mockedHolder = mockStatic(SecurityContextHolder.class);){
+            SecurityContext securityContext = mock(SecurityContext.class);
+            Authentication authentication = mock(Authentication.class);
+
+            mockedHolder.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getName()).thenReturn("usertest");
+
+            User user = new User();
+            user.setUsername("usertest");
+            user.setId(1L);
+
+            Long id =1L;
+
+            WorkoutSessionRequestDTO requestDTO = new WorkoutSessionRequestDTO(LocalDate.now(), "", 60, "", List.of());
+
+            when(userRepository.findByUsername("usertest")).thenReturn(Optional.of(user));
+            when(workoutSessionRepository.findByIdAndUserId(id, user.getId())).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class, () -> {
+                workoutSessionService.updateSession(id, requestDTO);
+            });
+        }
+    }
+
+    @Test
+    public void updateSession_ShouldReturnUpdatedSession() {
+        try(MockedStatic<SecurityContextHolder> mockedHolder = mockStatic(SecurityContextHolder.class)) {
+            SecurityContext securityContext = mock(SecurityContext.class);
+            Authentication authentication = mock(Authentication.class);
+
+            mockedHolder.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getName()).thenReturn("usertest");
+
+            User user = new User();
+            user.setUsername("usertest");
+            user.setId(1L);
+
+
+
+            WorkoutSession session = new WorkoutSession();
+            session.setId(1L);
+            session.setDate(LocalDate.now());
+            session.setGymLocation("");
+            session.setDurationMinutes(60);
+            session.setNotes("");
+            session.setExercises(List.of());
+
+
+            WorkoutSessionRequestDTO requestDTO = new WorkoutSessionRequestDTO(
+                    LocalDate.now().plusDays(1), "New Gym", 90, "New notes", List.of());
+
+            when(userRepository.findByUsername("usertest")).thenReturn(Optional.of(user));
+            when(workoutSessionRepository.findByIdAndUserId(session.getId(), user.getId())).thenReturn(Optional.of(session));
+            when(workoutSessionRepository.save(any(WorkoutSession.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+
+
+            WorkoutSessionResponseDTO result = workoutSessionService.updateSession(session.getId(), requestDTO);
+            assertEquals("New Gym", result.gymLocation());
+            assertEquals(90, result.durationMinutes());
+            assertEquals("New notes", result.notes());
+            verify(workoutSessionRepository).save(session);
+        }
+    }
+
+
+
+    @Test
     public void deleteSession_ShouldThrowException_SinceSessionDoesntExist() {
         try(MockedStatic<SecurityContextHolder> mockedHolder = mockStatic(SecurityContextHolder.class);) {
             SecurityContext securityContext = mock(SecurityContext.class);
@@ -167,6 +264,8 @@ public class WorkoutSessionServiceTest {
             });
         }
     }
+
+
 
 
     @Test
