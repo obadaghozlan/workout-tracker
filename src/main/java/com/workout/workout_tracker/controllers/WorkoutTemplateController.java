@@ -1,11 +1,13 @@
 package com.workout.workout_tracker.controllers;
 
+import com.workout.workout_tracker.dtos.WorkoutSessionResponseDTO;
+import com.workout.workout_tracker.dtos.WorkoutTemplateRequestDTO;
+import com.workout.workout_tracker.dtos.WorkoutTemplateResponseDTO;
 import com.workout.workout_tracker.entity.User;
-import com.workout.workout_tracker.entity.WorkoutSession;
-import com.workout.workout_tracker.entity.WorkoutTemplate;
 import com.workout.workout_tracker.services.WorkoutTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,16 +26,16 @@ public class WorkoutTemplateController {
 
     @PostMapping("/{tempId}/start")
     @Operation(summary = "Start an existing Workout Template")
-    public ResponseEntity<String> startWorkoutFromTemplate (@PathVariable Long tempId, @AuthenticationPrincipal  User currentUser) {
-        workoutTemplateService.startWorkoutFromTemplate(tempId, currentUser);
-        return new ResponseEntity<>("Workout Template started", HttpStatus.OK);
+    public ResponseEntity<WorkoutSessionResponseDTO> startWorkoutFromTemplate (@PathVariable Long tempId, @AuthenticationPrincipal  User currentUser) {
+        WorkoutSessionResponseDTO created = workoutTemplateService.startWorkoutFromTemplate(tempId, currentUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
 
     }
 
     @PostMapping("/createTemplate")
     @Operation(summary = "Create a Workout template")
-    public ResponseEntity<String> createTemplate(@RequestBody WorkoutTemplate temp, @AuthenticationPrincipal User currentUser) {
-        workoutTemplateService.createTemplate(temp, currentUser);
-        return new ResponseEntity<>("Template created", HttpStatus.CREATED);
+    public ResponseEntity<WorkoutTemplateResponseDTO> createTemplate(@Valid @RequestBody WorkoutTemplateRequestDTO temp, @AuthenticationPrincipal User currentUser) {
+        WorkoutTemplateResponseDTO created = workoutTemplateService.createTemplate(temp, currentUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 }
