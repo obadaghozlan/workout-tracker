@@ -23,7 +23,7 @@ A REST API for logging gym workouts. Users register, log in, record training ses
 - Create, list, view, update and delete workout sessions, each with its exercises
 - Add, update and delete exercises within a session
 - Look up your personal record (heaviest weight) for any exercise
-- Create workout templates and start a session from one
+- Create, list, view and delete workout templates, and start a session from one
 - Every user can only see and change their own data
 - Paginated session lists (`pageNo` and `pageSize` query parameters)
 - Versioned database schema managed by Flyway migrations
@@ -113,8 +113,11 @@ All endpoints except `/api/auth/**` and the Swagger pages need the header `Autho
 | PUT | `/api/exercises/{id}` | Update an exercise |
 | DELETE | `/api/exercises/{id}` | Delete an exercise |
 | GET | `/api/exercises/{name}/pr` | Personal record for an exercise |
-| POST | `/api/workoutTemplate/createTemplate` | Create a workout template |
-| POST | `/api/workoutTemplate/{tempId}/start` | Start a session from a template |
+| POST | `/api/workoutTemplate/createTemplate` | Create a workout template with at least one exercise |
+| GET | `/api/workoutTemplate/all` | List your templates |
+| GET | `/api/workoutTemplate/{id}` | Get one template |
+| DELETE | `/api/workoutTemplate/{id}` | Delete a template (sessions already started from it are kept) |
+| POST | `/api/workoutTemplate/{tempId}/start` | Start a session from a template (weights start at 0) |
 
 ### Example
 

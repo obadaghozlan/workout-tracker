@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -171,5 +172,101 @@ public class WorkoutTemplateServiceTest {
 
         verify(workoutSessionRepository).save(any(WorkoutSession.class));
         verify(exerciseRepository).saveAll(anyList());
+    }
+
+    @Test
+    public void getTemplateById_shouldReturnTemplateWithItsExercises() {
+        User user = userWithId(1L);
+        WorkoutTemplate template = templateWithExercise(10L, "Push Day", "Bench Press");
+
+        when(workoutTemplateRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(template));
+
+        WorkoutTemplateResponseDTO response = workoutTemplateService.getTemplateById(10L, user);
+
+        assertEquals(10L, response.id());
+        assertEquals("Push Day", response.name());
+        assertEquals(1, response.exercises().size());
+        assertEquals("Bench Press", response.exercises().get(0).name());
+    }
+
+    @Test
+    public void getTemplateById_shouldThrow_whenTemplateIsMissingOrNotOwned() {
+        User user = userWithId(1L);
+        when(workoutTemplateRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> workoutTemplateService.getTemplateById(10L, user));
+    }
+
+    @Test
+    public void getAllTemplates_shouldGiveEachTemplateOnlyItsOwnExercises() {
+        User user = userWithId(1L);
+        when(workoutTemplateRepository.findAllByUserId(1L)).thenReturn(List.of(
+                templateWithExercise(10L, "Push Day", "Bench Press"),
+                templateWithExercise(11L, "Leg Day", "Squat")));
+
+        List<WorkoutTemplateResponseDTO> response = workoutTemplateService.getAllTemplates(user);
+
+        assertEquals(2, response.size());
+        assertEquals("Push Day", response.get(0).name());
+        assertEquals(1, response.get(0).exercises().size());
+        assertEquals("Bench Press", response.get(0).exercises().get(0).name());
+        assertEquals("Leg Day", response.get(1).name());
+        assertEquals(1, response.get(1).exercises().size());
+        assertEquals("Squat", response.get(1).exercises().get(0).name());
+    }
+
+    @Test
+    public void getAllTemplates_shouldReturnEmptyList_whenUserHasNone() {
+        User user = userWithId(1L);
+        when(workoutTemplateRepository.findAllByUserId(1L)).thenReturn(List.of());
+
+        assertEquals(0, workoutTemplateService.getAllTemplates(user).size());
+    }
+
+    @Test
+    public void deleteTemplate_shouldDeleteTheOwnedTemplate() {
+        User user = userWithId(1L);
+        WorkoutTemplate template = templateWithExercise(10L, "Push Day", "Bench Press");
+        when(workoutTemplateRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(template));
+
+        workoutTemplateService.deleteTemplate(10L, user);
+
+        verify(workoutTemplateRepository).delete(template);
+    }
+
+    @Test
+    public void deleteTemplate_shouldThrowAndDeleteNothing_whenTemplateIsMissingOrNotOwned() {
+        User user = userWithId(1L);
+        when(workoutTemplateRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> workoutTemplateService.deleteTemplate(10L, user));
+
+        verify(workoutTemplateRepository, never()).delete(any(WorkoutTemplate.class));
+        verify(workoutTemplateRepository, never()).deleteById(any());
+    }
+
+    private User userWithId(Long id) {
+        User user = new User();
+        user.setUsername("testuser");
+        user.setId(id);
+        return user;
+    }
+
+    private WorkoutTemplate templateWithExercise(Long id, String templateName, String exerciseName) {
+        WorkoutTemplate template = new WorkoutTemplate();
+        template.setId(id);
+        template.setName(templateName);
+
+        TemplateExercise exercise = new TemplateExercise();
+        exercise.setId(id * 10);
+        exercise.setName(exerciseName);
+        exercise.setSets(3);
+        exercise.setReps(10);
+        exercise.setWorkoutTemplate(template);
+
+        template.setTemplateExercises(List.of(exercise));
+        return template;
     }
 }

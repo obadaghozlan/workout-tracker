@@ -13,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/workoutTemplate")
 @SecurityRequirement(name = "bearerAuth")
@@ -37,5 +39,26 @@ public class WorkoutTemplateController {
     public ResponseEntity<WorkoutTemplateResponseDTO> createTemplate(@Valid @RequestBody WorkoutTemplateRequestDTO temp, @AuthenticationPrincipal User currentUser) {
         WorkoutTemplateResponseDTO created = workoutTemplateService.createTemplate(temp, currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a Template by id")
+    public ResponseEntity<WorkoutTemplateResponseDTO> getTemplateById(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+        WorkoutTemplateResponseDTO template = workoutTemplateService.getTemplateById(id, currentUser);
+        return ResponseEntity.ok(template);
+    }
+
+    @GetMapping("/all")
+    @Operation(summary = "Get all templates belonging to a user")
+    public ResponseEntity<List<WorkoutTemplateResponseDTO>> getAllTemplates(@AuthenticationPrincipal User currentUser) {
+        List<WorkoutTemplateResponseDTO> templates = workoutTemplateService.getAllTemplates(currentUser);
+        return ResponseEntity.ok(templates);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a template by ID")
+    public ResponseEntity<Void> deleteTemplate(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+        workoutTemplateService.deleteTemplate(id, currentUser);
+        return ResponseEntity.noContent().build();
     }
 }

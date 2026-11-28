@@ -91,4 +91,35 @@ public class WorkoutTemplateService {
 
         return new WorkoutTemplateResponseDTO(saved.getId(), saved.getName(), templateExerciseResponseDTOS);
     }
+
+    @Transactional(readOnly = true)
+    public WorkoutTemplateResponseDTO getTemplateById (Long id, User currentUser) {
+
+        return workoutTemplateRepository.
+                findByIdAndUserId(id, currentUser.getId()).
+                map(this::toResponse).orElseThrow(() -> new ResourceNotFoundException("No such Template exists"));
+
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkoutTemplateResponseDTO> getAllTemplates(User currentUser) {
+        List<WorkoutTemplate> temps = workoutTemplateRepository.findAllByUserId(currentUser.getId());
+
+        return workoutTemplateRepository.findAllByUserId(currentUser.getId()).stream().map(this::toResponse).toList();
+    }
+
+    @Transactional
+    public void deleteTemplate(Long templateId, User currentUser) {
+        WorkoutTemplate template = workoutTemplateRepository.findByIdAndUserId(templateId, currentUser.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Not found"));
+
+        workoutTemplateRepository.delete(template);
+    }
+
+    private WorkoutTemplateResponseDTO toResponse(WorkoutTemplate template) {
+        List<TemplateExerciseResponseDTO> exercises = template.getTemplateExercises().stream()
+                .map(e -> new TemplateExerciseResponseDTO(e.getId(), e.getName(), e.getSets(), e.getReps())).toList();
+
+        return new WorkoutTemplateResponseDTO(template.getId(), template.getName(), exercises);
+    }
 }
